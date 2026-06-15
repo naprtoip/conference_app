@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aula Immersiva – Registro Corso</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f1923; color: #e8edf2; min-height: 100vh; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .pulse { animation: pulse 1s infinite; }
+
+  /* Header */
+  #header { background: linear-gradient(135deg,#1a2e45,#0f1923); border-bottom: 1px solid #1e3a5f; padding: 18px 16px 0; }
+  .logo { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+  .logo-icon { width:36px; height:36px; border-radius:10px; background:linear-gradient(135deg,#2563eb,#06b6d4); display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .logo-title { font-size:17px; font-weight:700; color:#f0f6ff; }
+  .logo-sub { font-size:11px; color:#64b5f6; font-weight:500; }
+  .tabs { display:flex; gap:2px; }
+  .tab { padding:10px 14px; border:none; cursor:pointer; font-size:13px; font-weight:600; border-radius:8px 8px 0 0; background:transparent; color:#7a9bbf; border-bottom:2px solid transparent; transition:all .15s; white-space:nowrap; }
+  .tab.active { background:#0f1923; color:#60a5fa; border-bottom:2px solid #2563eb; }
+
+  /* Content */
+  #content { max-width:720px; margin:0 auto; padding:20px 14px; }
+
+  /* Buttons */
+  .btn { border:none; border-radius:8px; padding:9px 14px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; }
+  .btn-primary { background:linear-gradient(135deg,#2563eb,#06b6d4); color:#fff; }
+  .btn-purple { background:linear-gradient(135deg,#7c3aed,#06b6d4); color:#fff; }
+  .btn-ghost { background:#1e3a5f; color:#94b4d4; }
+  .btn-danger { background:#2d1515; color:#f87171; }
+  .btn-sm { padding:7px 12px; font-size:12px; border-radius:7px; }
+  .btn-red { background:#dc2626; color:#fff; border:none; border-radius:7px; padding:8px 14px; font-size:12px; font-weight:600; cursor:pointer; }
+  .btn-rec { background:#7f1d1d; color:#fca5a5; border:1px solid #dc2626; border-radius:7px; padding:8px 14px; font-size:12px; font-weight:600; cursor:pointer; }
+  .btn-green { background:#14532d; color:#86efac; border:1px solid #22c55e; border-radius:7px; padding:8px 14px; font-size:12px; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:0.5; cursor:not-allowed; }
+
+  /* Cards */
+  .card { background:#162032; border:1px solid #1e3a5f; border-radius:12px; margin-bottom:12px; overflow:hidden; }
+  .card-inner { background:#0a1929; border:1px solid #1e3a5f; border-radius:8px; padding:14px; margin-bottom:12px; }
+
+  /* Form */
+  .form-label { font-size:11px; color:#64b5f6; font-weight:600; display:block; margin-bottom:6px; text-transform:uppercase; }
+  .form-input { width:100%; background:#0f1923; border:1px solid #1e3a5f; border-radius:7px; padding:9px 12px; color:#e8edf2; font-size:14px; font-family:inherit; }
+  .form-input:focus { outline:none; border-color:#2563eb; }
+  textarea.form-input { resize:vertical; line-height:1.7; }
+  .form-row { display:grid; grid-template-columns:1fr 2fr; gap:12px; }
+  @media(max-width:480px){ .form-row { grid-template-columns:1fr; } }
+
+  /* Session header */
+  .session-header { padding:14px 16px; cursor:pointer; display:flex; justify-content:space-between; align-items:flex-start; }
+  .session-date { font-size:11px; color:#06b6d4; font-weight:600; margin-bottom:3px; }
+  .session-title { font-size:15px; font-weight:700; color:#d0e4f8; }
+  .session-body { border-top:1px solid #1e3a5f; padding:14px 16px; }
+  .badge { font-size:10px; font-weight:600; margin-right:6px; }
+
+  /* Transcript box */
+  .transcript-box { background:#162032; border:1px solid #1e3a5f; border-radius:7px; padding:12px; font-size:13px; color:#c0d8f0; line-height:1.7; max-height:160px; overflow-y:auto; margin-bottom:10px; white-space:pre-wrap; min-height:40px; }
+
+  /* Row */
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .mt8 { margin-top:8px; }
+  .mt12 { margin-top:12px; }
+  .mt16 { margin-top:16px; }
+  .mb6 { margin-bottom:6px; }
+  .mb10 { margin-bottom:10px; }
+  .mb12 { margin-bottom:12px; }
+  .mb16 { margin-bottom:16px; }
+
+  /* Empty state */
+  .empty { text-align:center; padding:60px 20px; color:#4a6a8a; }
+  .empty-icon { font-size:40px; margin-bottom:12px; }
+
+  /* Top bar */
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+  .topbar-label { color:#94b4d4; font-size:13px; }
+
+  /* AI output */
+  .ai-output { font-size:14px; color:#c0d8f0; line-height:1.85; white-space:pre-wrap; }
+
+  /* Checkbox row */
+  .check-row { display:flex; align-items:center; gap:8px; margin-bottom:10px; cursor:pointer; user-select:none; font-size:12px; color:#94b4d4; }
+  .check-row input { accent-color:#2563eb; width:15px; height:15px; }
+
+  /* Audio panel */
+  #audio-panel { background:#0a1929; border:1px solid #1e3a5f; border-radius:10px; padding:14px; margin-bottom:12px; display:none; }
+  #audio-panel.visible { display:block; }
+  .audio-section { display:none; }
+  .audio-section.visible { display:block; }
+  .mode-btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .mode-btn { background:#162032; border:1px solid #1e3a5f; color:#60a5fa; border-radius:8px; padding:10px 8px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; }
+
+  /* API key */
+  #apikey-bar { background:#162032; border-bottom:1px solid #1e3a5f; padding:10px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  #apikey-bar label { font-size:11px; color:#64b5f6; font-weight:600; white-space:nowrap; }
+  #apikey-input { flex:1; min-width:180px; background:#0f1923; border:1px solid #1e3a5f; border-radius:7px; padding:7px 10px; color:#e8edf2; font-size:12px; font-family:monospace; }
+  #apikey-save { background:#1e3a5f; color:#60a5fa; border:none; border-radius:6px; padding:7px 12px; font-size:12px; font-weight:600; cursor:pointer; }
+  #apikey-status { font-size:11px; color:#22c55e; }
+</style>
+</head>
+<body>
+
+<!-- API Key bar -->
+<div id="apikey-bar">
+  <label>🔑 Chiave API Anthropic:</label>
+  <input type="password" id="apikey-input" placeholder="sk-ant-..." autocomplete="off">
+  <button id="apikey-save" onclick="saveApiKey()">Salva</button>
+  <span id="apikey-status"></span>
+</div>
+
+<!-- Header -->
+<div id="header">
+  <div class="logo">
+    <div class="logo-icon">🎓</div>
+    <div>
+      <div class="logo-title">Aula Immersiva</div>
+      <div class="logo-sub">Registro corso di formazione</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(0)">📋 Sessioni</button>
+    <button class="tab" onclick="switchTab(1)">🧠 Riepilogo</button>
+    <button class="tab" onclick="switchTab(2)">💡 Idee & App</button>
+  </div>
+</div>
+
+<!-- Content -->
+<div id="content">
+
+  <!-- TAB 0: Sessioni -->
+  <div id="tab0">
+    <div class="topbar">
+      <span class="topbar-label" id="session-count">0 sessioni registrate</span>
+      <button class="btn btn-primary" onclick="showNewForm()">+ Nuova sessione</button>
+    </div>
+
+    <!-- Form -->
+    <div id="session-form" class="card" style="display:none; padding:18px;">
+      <div style="font-size:14px;font-weight:700;color:#60a5fa;" class="mb16" id="form-title">Nuova sessione</div>
+      <div class="form-row mb12">
+        <div>
+          <label class="form-label">Data</label>
+          <input type="date" id="f-date" class="form-input">
+        </div>
+        <div>
+          <label class="form-label">Titolo / Tema</label>
+          <input type="text" id="f-title" class="form-input" placeholder="es. Realtà aumentata e ambienti 3D">
+        </div>
+      </div>
+
+      <!-- Audio panel toggle -->
+      <div class="mb6" style="display:flex;justify-content:space-between;align-items:center;">
+        <label class="form-label" style="margin:0">Note / Trascrizione</label>
+        <button class="btn btn-ghost btn-sm" onclick="toggleAudio()" id="audio-toggle-btn">🎙️ Usa microfono / file</button>
+      </div>
+
+      <!-- Audio panel -->
+      <div id="audio-panel">
+        <div style="font-size:11px;color:#06b6d4;font-weight:700;" class="mb12">🎙️ REGISTRAZIONE AUDIO</div>
+
+        <!-- Mode select -->
+        <div id="audio-mode-select" class="mode-btns mb10">
+          <button class="mode-btn" onclick="setAudioMode('live')">🎙️ Registra in tempo reale</button>
+          <button class="mode-btn" onclick="setAudioMode('file')">📁 Carica file audio</button>
+        </div>
+
+        <!-- Live section -->
+        <div id="audio-live" class="audio-section">
+          <label class="check-row mb10">
+            <input type="checkbox" id="save-audio-check"> Salva anche l'audio (file .webm scaricabile)
+          </label>
+          <div class="row mb10">
+            <button class="btn-red" id="btn-start-rec" onclick="startRecording()">🎙️ Avvia registrazione</button>
+            <button class="btn-rec" id="btn-stop-rec" onclick="stopRecording()" style="display:none">⏹ Ferma</button>
+            <button class="btn btn-ghost btn-sm" onclick="setAudioMode(null)">✕</button>
+          </div>
+          <div id="rec-status" style="font-size:11px;color:#f87171;margin-bottom:8px;display:none" class="pulse">● REC — parla chiaramente in italiano</div>
+          <div id="live-transcript" class="transcript-box" style="display:none"></div>
+          <div class="row mt8" id="live-actions" style="display:none">
+            <button class="btn btn-primary btn-sm" onclick="appendLiveToNotes()">✅ Aggiungi alle note</button>
+            <button class="btn-green" id="btn-download-audio" onclick="downloadAudio()" style="display:none">⬇️ Scarica audio</button>
+          </div>
+        </div>
+
+        <!-- File section -->
+        <div id="audio-file" class="audio-section">
+          <div class="row mb10">
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer">
+              📁 Scegli file audio
+              <input type="file" accept="audio/*" id="audio-file-input" onchange="handleFileUpload(event)" style="display:none">
+            </label>
+            <button class="btn btn-ghost btn-sm" onclick="setAudioMode(null)">✕</button>
+          </div>
+          <div id="file-status" style="font-size:12px;color:#94b4d4;" class="mb10"></div>
+          <button class="btn-red" id="btn-transcribe-file" onclick="transcribeFile()" style="display:none">▶ Avvia trascrizione file</button>
+          <div id="file-transcript" class="transcript-box" style="display:none;margin-top:10px"></div>
+          <button class="btn btn-primary btn-sm mt8" id="btn-append-file" onclick="appendFileToNotes()" style="display:none">✅ Aggiungi alle note</button>
+        </div>
+      </div>
+
+      <textarea id="f-notes" class="form-input mb12" rows="6" placeholder="Scrivi note manualmente oppure usa il microfono per trascrivere automaticamente…"></textarea>
+
+      <div class="row">
+        <button class="btn btn-primary" onclick="saveSession()" id="btn-save-session">Salva sessione</button>
+        <button class="btn btn-ghost" onclick="cancelForm()">Annulla</button>
+      </div>
+    </div>
+
+    <!-- Session list -->
+    <div id="session-list"></div>
+  </div>
+
+  <!-- TAB 1: Riepilogo -->
+  <div id="tab1" style="display:none">
+    <div class="topbar">
+      <span class="topbar-label">Analisi dell'intero percorso formativo</span>
+      <button class="btn btn-primary" onclick="generateSummary()" id="btn-summary">🧠 Genera riepilogo</button>
+    </div>
+    <div id="summary-area">
+      <div class="empty"><div class="empty-icon">🧠</div><div>Clicca "Genera riepilogo" per ottenere la sintesi del corso</div></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Idee -->
+  <div id="tab2" style="display:none">
+    <div class="topbar">
+      <span class="topbar-label">Attività per alunni e app da sviluppare</span>
+      <button class="btn btn-purple" onclick="generateIdeas()" id="btn-ideas">💡 Genera idee</button>
+    </div>
+    <div id="ideas-area">
+      <div class="empty"><div class="empty-icon">✨</div><div>Clicca "Genera idee" per ottenere suggerimenti basati sul corso</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'aula_immersiva_v3';
+let sessions = [];
+let editingId = null;
+let expandedId = null;
+
+// ── API Key ──────────────────────────────────────────────────────────────────
+function saveApiKey() {
+  const k = document.getElementById('apikey-input').value.trim();
+  if (!k) return;
+  localStorage.setItem('anthropic_key', k);
+  document.getElementById('apikey-status').textContent = '✓ Salvata';
+  setTimeout(() => document.getElementById('apikey-status').textContent = '', 2000);
+}
+function getApiKey() {
+  const saved = localStorage.getItem('anthropic_key');
+  if (saved) { document.getElementById('apikey-input').value = saved; document.getElementById('apikey-status').textContent = '✓'; }
+  return saved || '';
+}
+
+// ── Data ─────────────────────────────────────────────────────────────────────
+function loadSessions() {
+  try { const r = localStorage.getItem(STORAGE_KEY); sessions = r ? JSON.parse(r) : []; } catch { sessions = []; }
+}
+function saveSessions() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions)); } catch {}
+}
+function formatDate(iso) {
+  if (!iso) return '';
+  return new Date(iso).toLocaleDateString('it-IT', { day:'2-digit', month:'long', year:'numeric' });
+}
+
+// ── Claude API ───────────────────────────────────────────────────────────────
+async function callClaude(system, user) {
+  const key = getApiKey();
+  if (!key) { alert('Inserisci la chiave API Anthropic in alto.'); return ''; }
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 1200, system, messages: [{ role: 'user', content: user }] })
+  });
+  const data = await res.json();
+  if (data.error) { alert('Errore API: ' + data.error.message); return ''; }
+  return data.content?.find(b => b.type === 'text')?.text || '';
+}
+
+// ── Tabs ─────────────────────────────────────────────────────────────────────
+function switchTab(i) {
+  [0,1,2].forEach(j => {
+    document.getElementById('tab'+j).style.display = j===i ? '' : 'none';
+    document.querySelectorAll('.tab')[j].classList.toggle('active', j===i);
+  });
+}
+
+// ── Session form ─────────────────────────────────────────────────────────────
+function showNewForm() {
+  editingId = null;
+  document.getElementById('form-title').textContent = 'Nuova sessione';
+  document.getElementById('f-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('f-title').value = '';
+  document.getElementById('f-notes').value = '';
+  document.getElementById('btn-save-session').textContent = 'Salva sessione';
+  document.getElementById('session-form').style.display = '';
+  resetAudioPanel();
+}
+function cancelForm() {
+  document.getElementById('session-form').style.display = 'none';
+  editingId = null;
+  resetAudioPanel();
+}
+function saveSession() {
+  const date = document.getElementById('f-date').value;
+  const title = document.getElementById('f-title').value.trim();
+  const notes = document.getElementById('f-notes').value;
+  if (!date || !title) { alert('Inserisci data e titolo.'); return; }
+  if (editingId !== null) {
+    const s = sessions.find(x => x.id === editingId);
+    if (s) { s.date = date; s.title = title; s.notes = notes; }
+    editingId = null;
+  } else {
+    sessions.push({ id: Date.now(), date, title, notes, aiSummary: '' });
+  }
+  saveSessions();
+  renderSessions();
+  cancelForm();
+}
+function startEdit(id) {
+  const s = sessions.find(x => x.id === id);
+  if (!s) return;
+  editingId = id;
+  document.getElementById('form-title').textContent = 'Modifica sessione';
+  document.getElementById('f-date').value = s.date;
+  document.getElementById('f-title').value = s.title;
+  document.getElementById('f-notes').value = s.notes;
+  document.getElementById('btn-save-session').textContent = 'Salva modifiche';
+  document.getElementById('session-form').style.display = '';
+  window.scrollTo(0, 0);
+}
+function deleteSession(id) {
+  if (!confirm('Eliminare questa sessione?')) return;
+  sessions = sessions.filter(x => x.id !== id);
+  if (expandedId === id) expandedId = null;
+  saveSessions();
+  renderSessions();
+}
+function toggleExpand(id) {
+  expandedId = expandedId === id ? null : id;
+  renderSessions();
+}
+
+// ── Render sessions ──────────────────────────────────────────────────────────
+function renderSessions() {
+  const list = document.getElementById('session-list');
+  document.getElementById('session-count').textContent = sessions.length + ' sessione' + (sessions.length !== 1 ? 'i' : '') + ' registrate';
+  const sorted = [...sessions].sort((a,b) => new Date(b.date) - new Date(a.date));
+  if (!sorted.length) {
+    list.innerHTML = '<div class="empty"><div class="empty-icon">📝</div><div style="font-size:15px;font-weight:600;margin-bottom:6px">Nessuna sessione ancora</div><div style="font-size:13px">Clicca "+ Nuova sessione" per iniziare</div></div>';
+    return;
+  }
+  list.innerHTML = sorted.map(s => {
+    const open = expandedId === s.id;
+    const hasAudio = s.notes?.includes('[Trascrizione audio]');
+    return `
+    <div class="card">
+      <div class="session-header" onclick="toggleExpand(${s.id})">
+        <div>
+          <div class="session-date">${formatDate(s.date)}</div>
+          <div class="session-title">${escHtml(s.title)}</div>
+          <div style="margin-top:4px">
+            ${hasAudio ? '<span class="badge" style="color:#f59e0b">🎙️ AUDIO</span>' : ''}
+            ${s.aiSummary ? '<span class="badge" style="color:#22c55e">✓ SINTESI AI</span>' : ''}
+          </div>
+        </div>
+        <span style="font-size:16px;color:#4a6a8a">${open ? '▲' : '▼'}</span>
+      </div>
+      ${open ? `
+      <div class="session-body">
+        <div style="font-size:13px;color:#94b4d4;line-height:1.75;white-space:pre-wrap;margin-bottom:14px">${escHtml(s.notes) || '<em style="color:#4a6a8a">Nessuna nota.</em>'}</div>
+        ${s.aiSummary ? `
+        <div class="card-inner">
+          <div style="font-size:11px;color:#06b6d4;font-weight:700;margin-bottom:8px">🤖 SINTESI AI</div>
+          <div class="ai-output">${escHtml(s.aiSummary)}</div>
+        </div>` : ''}
+        <div class="row">
+          <button class="btn btn-ghost btn-sm" onclick="genSessionSummary(${s.id})" id="btn-sum-${s.id}">
+            ${s.aiSummary ? '🔄 Rigenera sintesi' : '🧠 Genera sintesi AI'}
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="startEdit(${s.id})">✏️ Modifica</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteSession(${s.id})">🗑️ Elimina</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── AI: session summary ───────────────────────────────────────────────────────
+async function genSessionSummary(id) {
+  const s = sessions.find(x => x.id === id);
+  if (!s) return;
+  const btn = document.getElementById('btn-sum-'+id);
+  if (btn) { btn.textContent = '⏳ Elaboro…'; btn.disabled = true; }
+  const text = await callClaude(
+    'Sei un assistente per insegnanti italiani. Elabora sintesi chiare e strutturate di sessioni di formazione sull\'aula immersiva. Rispondi in italiano.',
+    `Sessione del ${formatDate(s.date)} – "${s.title}"\n\nContenuto:\n${s.notes}\n\nCrea una sintesi strutturata: tecnologie presentate, metodologie didattiche, strumenti illustrati, punti chiave per il docente.`
+  );
+  if (text) { s.aiSummary = text; saveSessions(); renderSessions(); expandedId = id; renderSessions(); }
+  else if (btn) { btn.textContent = '🧠 Genera sintesi AI'; btn.disabled = false; }
+}
+
+// ── AI: course summary ────────────────────────────────────────────────────────
+async function generateSummary() {
+  if (!sessions.length) { alert('Nessuna sessione disponibile.'); return; }
+  const btn = document.getElementById('btn-summary');
+  btn.textContent = '⏳ Elaboro…'; btn.disabled = true;
+  document.getElementById('summary-area').innerHTML = '<div class="empty"><div style="font-size:32px">⏳</div><div style="margin-top:12px">Analisi in corso…</div></div>';
+  const allNotes = [...sessions].sort((a,b)=>new Date(a.date)-new Date(b.date))
+    .map(s=>`[${formatDate(s.date)}] ${s.title}:\n${s.notes}`).join('\n\n---\n\n');
+  const text = await callClaude(
+    'Sei un esperto di tecnologie educative e formazione docenti. Rispondi in italiano con testo ben strutturato.',
+    `Note corso aula immersiva:\n\n${allNotes}\n\nElabora un riepilogo completo: obiettivi formativi, tecnologie e strumenti presentati, metodologie didattiche, competenze acquisite.`
+  );
+  btn.textContent = '🧠 Genera riepilogo'; btn.disabled = false;
+  if (text) {
+    document.getElementById('summary-area').innerHTML = `
+      <div class="card" style="padding:18px">
+        <div style="font-size:11px;color:#06b6d4;font-weight:700;margin-bottom:12px">📋 RIEPILOGO — ${sessions.length} SESSIONI</div>
+        <div class="ai-output">${escHtml(text)}</div>
+      </div>`;
+  }
+}
+
+// ── AI: ideas ─────────────────────────────────────────────────────────────────
+async function generateIdeas() {
+  if (!sessions.length) { alert('Nessuna sessione disponibile.'); return; }
+  const btn = document.getElementById('btn-ideas');
+  btn.textContent = '⏳ Elaboro…'; btn.disabled = true;
+  document.getElementById('ideas-area').innerHTML = '<div class="empty"><div style="font-size:32px">⏳</div><div style="margin-top:12px">Generazione idee in corso…</div></div>';
+  const allNotes = sessions.map(s=>`[${s.title}]: ${s.notes}`).join('\n\n');
+  const text = await callClaude(
+    'Sei un esperto di tecnologie educative e sviluppo di app didattiche. Rispondi in italiano con elenchi concreti e pratici.',
+    `Note corso aula immersiva:\n\n${allNotes}\n\nProponi:\n1. 5 attività didattiche innovative per alunni di scuola secondaria di primo grado (descrizione, materia, obiettivo)\n2. 5 idee di app web utili per alunni o docenti, ispirate al corso (nome, scopo, funzionalità principali)`
+  );
+  btn.textContent = '💡 Genera idee'; btn.disabled = false;
+  if (text) {
+    document.getElementById('ideas-area').innerHTML = `
+      <div class="card" style="padding:18px">
+        <div style="font-size:11px;color:#7c3aed;font-weight:700;margin-bottom:12px">💡 IDEE GENERATE DALL'AI</div>
+        <div class="ai-output">${escHtml(text)}</div>
+      </div>`;
+  }
+}
+
+// ── Audio panel ───────────────────────────────────────────────────────────────
+let audioMode = null;
+let recognition = null;
+let mediaRecorder = null;
+let audioChunks = [];
+let audioBlob = null;
+let isRecognizing = false;
+let liveTranscriptFinal = '';
+let fileAudioUrl = null;
+let fileAudioEl = null;
+
+function toggleAudio() {
+  const panel = document.getElementById('audio-panel');
+  const btn = document.getElementById('audio-toggle-btn');
+  const visible = panel.classList.toggle('visible');
+  btn.textContent = visible ? '🎙️ Chiudi audio' : '🎙️ Usa microfono / file';
+  if (!visible) resetAudioPanel();
+}
+
+function setAudioMode(mode) {
+  audioMode = mode;
+  document.getElementById('audio-mode-select').style.display = mode ? 'none' : '';
+  document.getElementById('audio-live').classList.toggle('visible', mode === 'live');
+  document.getElementById('audio-file').classList.toggle('visible', mode === 'file');
+  if (!mode) resetLive();
+}
+
+function resetAudioPanel() {
+  setAudioMode(null);
+  document.getElementById('audio-panel').classList.remove('visible');
+  document.getElementById('audio-toggle-btn').textContent = '🎙️ Usa microfono / file';
+  resetLive();
+  document.getElementById('file-status').textContent = '';
+  document.getElementById('file-transcript').style.display = 'none';
+  document.getElementById('btn-transcribe-file').style.display = 'none';
+  document.getElementById('btn-append-file').style.display = 'none';
+  fileAudioUrl = null; fileAudioEl = null;
+}
+
+function resetLive() {
+  if (recognition) { try { recognition.stop(); } catch{} recognition = null; }
+  if (mediaRecorder && mediaRecorder.state === 'recording') { try { mediaRecorder.stop(); } catch{} }
+  isRecognizing = false;
+  liveTranscriptFinal = '';
+  audioBlob = null;
+  document.getElementById('btn-start-rec').style.display = '';
+  document.getElementById('btn-stop-rec').style.display = 'none';
+  document.getElementById('rec-status').style.display = 'none';
+  document.getElementById('live-transcript').style.display = 'none';
+  document.getElementById('live-transcript').textContent = '';
+  document.getElementById('live-actions').style.display = 'none';
+  document.getElementById('btn-download-audio').style.display = 'none';
+}
+
+async function startRecording() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Usa Chrome per la trascrizione audio.'); return; }
+
+  // Chiedi permesso microfono esplicitamente prima
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+    // MediaRecorder se richiesto
+    if (document.getElementById('save-audio-check').checked) {
+      audioChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+      mediaRecorder.onstop = () => {
+        audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+        const now = new Date();
+        const btn = document.getElementById('btn-download-audio');
+        btn._filename = `registrazione_${now.toISOString().slice(0,10)}_${now.getHours()}${String(now.getMinutes()).padStart(2,'0')}.webm`;
+        btn.textContent = '⬇️ Scarica audio';
+        btn.style.display = '';
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mediaRecorder.start(1000);
+    } else {
+      // Rilascia subito, SpeechRecognition aprirà il suo stream
+      stream.getTracks().forEach(t => t.stop());
+    }
+  } catch(e) {
+    alert('Impossibile accedere al microfono: ' + e.message);
+    return;
+  }
+
+  // Avvia SpeechRecognition
+  liveTranscriptFinal = '';
+  recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.lang = 'it-IT';
+  recognition.continuous = true;
+  recognition.interimResults = true;
+
+  recognition.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) liveTranscriptFinal += e.results[i][0].transcript + ' ';
+      else interim += e.results[i][0].transcript;
+    }
+    const box = document.getElementById('live-transcript');
+    box.style.display = '';
+    box.textContent = liveTranscriptFinal + interim;
+    document.getElementById('live-actions').style.display = '';
+  };
+
+  recognition.onerror = e => {
+    console.error('SR error:', e.error);
+    if (e.error === 'not-allowed') alert('Permesso microfono negato.');
+  };
+
+  recognition.onend = () => {
+    if (isRecognizing) recognition.start(); // riavvia se ancora in registrazione
+  };
+
+  recognition.start();
+  isRecognizing = true;
+
+  document.getElementById('btn-start-rec').style.display = 'none';
+  document.getElementById('btn-stop-rec').style.display = '';
+  document.getElementById('rec-status').style.display = '';
+}
+
+function stopRecording() {
+  isRecognizing = false;
+  if (recognition) { try { recognition.stop(); } catch{} }
+  if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+  document.getElementById('btn-stop-rec').style.display = 'none';
+  document.getElementById('btn-start-rec').style.display = '';
+  document.getElementById('rec-status').style.display = 'none';
+}
+
+function appendLiveToNotes() {
+  const text = document.getElementById('live-transcript').textContent.trim();
+  if (!text) return;
+  const ta = document.getElementById('f-notes');
+  ta.value = ta.value ? ta.value + '\n\n[Trascrizione audio]\n' + text : '[Trascrizione audio]\n' + text;
+  resetLive();
+  setAudioMode(null);
+  document.getElementById('audio-panel').classList.remove('visible');
+  document.getElementById('audio-toggle-btn').textContent = '🎙️ Usa microfono / file';
+}
+
+function downloadAudio() {
+  if (!audioBlob) return;
+  const btn = document.getElementById('btn-download-audio');
+  const url = URL.createObjectURL(audioBlob);
+  const a = document.createElement('a');
+  a.href = url; a.download = btn._filename || 'registrazione.webm'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── File transcription ────────────────────────────────────────────────────────
+function handleFileUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (fileAudioUrl) URL.revokeObjectURL(fileAudioUrl);
+  fileAudioUrl = URL.createObjectURL(file);
+  document.getElementById('file-status').textContent = '🎵 ' + file.name + ' — premi "Avvia trascrizione"';
+  document.getElementById('btn-transcribe-file').style.display = '';
+  document.getElementById('file-transcript').style.display = 'none';
+  document.getElementById('btn-append-file').style.display = 'none';
+}
+
+function transcribeFile() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR || !fileAudioUrl) return;
+  fileAudioEl = new Audio(fileAudioUrl);
+  let finalText = '';
+  const rec = new SR();
+  rec.lang = 'it-IT'; rec.continuous = true; rec.interimResults = true;
+  document.getElementById('file-status').textContent = '🔴 Trascrizione in corso… non parlare.';
+  rec.onresult = e => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) finalText += e.results[i][0].transcript + ' ';
+      else interim += e.results[i][0].transcript;
+    }
+    const box = document.getElementById('file-transcript');
+    box.style.display = ''; box.textContent = finalText + interim;
+  };
+  rec.onerror = () => document.getElementById('file-status').textContent = '⚠️ Errore trascrizione.';
+  fileAudioEl.onended = () => setTimeout(() => {
+    rec.stop();
+    document.getElementById('file-status').textContent = '✅ Completata.';
+    document.getElementById('btn-append-file').style.display = '';
+  }, 1500);
+  rec.onend = () => {};
+  fileAudioEl.play();
+  rec.start();
+}
+
+function appendFileToNotes() {
+  const text = document.getElementById('file-transcript').textContent.trim();
+  if (!text) return;
+  const ta = document.getElementById('f-notes');
+  ta.value = ta.value ? ta.value + '\n\n[Trascrizione audio]\n' + text : '[Trascrizione audio]\n' + text;
+  resetAudioPanel();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+loadSessions();
+getApiKey();
+renderSessions();
+</script>
+</body>
+</html>
